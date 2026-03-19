@@ -1,0 +1,32 @@
+name: PR Checks
+
+on:
+  workflow_call:
+    inputs:
+      title_pattern:
+        description: Regex pattern for valid PR titles
+        type: string
+        default: '^(feat|fix|chore|docs|refactor|test|ci|build|perf|style|revert)(\(.+\))?: .{1,72}$'
+
+jobs:
+  validate-title:
+    name: Validate PR Title
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: check-pr-title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          TITLE_PATTERN: ${{ inputs.title_pattern }}
+        run: |
+          if [[ "$PR_TITLE" =~ $TITLE_PATTERN ]]; then
+            echo "✅ PR title is valid: $PR_TITLE"
+          else
+            echo "❌ PR title does not match pattern: $TITLE_PATTERN"
+            echo ""
+            echo "Title: $PR_TITLE"
+            echo ""
+            echo "Expected format: type(optional-scope): description"
+            echo "Types: feat, fix, chore, docs, refactor, test, ci, build, perf, style, revert"
+            exit 1
+          fi

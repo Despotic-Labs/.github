@@ -1,0 +1,73 @@
+name: Node.js CI
+
+on:
+  workflow_call:
+    inputs:
+      node_version:
+        description: Node.js version
+        type: string
+        default: "22"
+      package_manager:
+        description: Package manager
+        type: string
+        default: pnpm
+      working_directory:
+        description: Working directory
+        type: string
+        default: "."
+      run_lint:
+        description: Run lint step
+        type: boolean
+        default: true
+      run_typecheck:
+        description: Run typecheck step
+        type: boolean
+        default: true
+      run_test:
+        description: Run test step
+        type: boolean
+        default: true
+      run_build:
+        description: Run build step
+        type: boolean
+        default: false
+      runs_on:
+        description: Runner labels (JSON string array)
+        type: string
+        default: '["ubuntu-latest"]'
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+
+    steps:
+      - name: checkout-code
+        uses: actions/checkout@v6
+
+      - name: setup-node-pnpm
+        uses: Despotic-Labs/.github/actions/setup-node-pnpm@main
+        with:
+          node_version: ${{ inputs.node_version }}
+          package_manager: ${{ inputs.package_manager }}
+          working_directory: ${{ inputs.working_directory }}
+
+      - name: run-lint
+        if: ${{ inputs.run_lint }}
+        working-directory: ${{ inputs.working_directory }}
+        run: pnpm run lint
+
+      - name: run-typecheck
+        if: ${{ inputs.run_typecheck }}
+        working-directory: ${{ inputs.working_directory }}
+        run: pnpm run typecheck
+
+      - name: run-tests
+        if: ${{ inputs.run_test }}
+        working-directory: ${{ inputs.working_directory }}
+        run: pnpm run test
+
+      - name: run-build
+        if: ${{ inputs.run_build }}
+        working-directory: ${{ inputs.working_directory }}
+        run: pnpm run build
